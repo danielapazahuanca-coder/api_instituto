@@ -14,7 +14,7 @@ class Carrera {
 
     // Obtener todas las carreras
     public function getAll($activo = true) {
-        $sql = "SELECT id, codigo, nombre, duracion_semestres, creditos_totales, estado, created_at 
+        $sql = "SELECT id, codigo, nombre,modalidad_id, duracion_semestres, creditos_totales, estado, created_at 
                 FROM " . $this->table;
         if ($activo) {
             $sql .= " WHERE estado = 'activo'";

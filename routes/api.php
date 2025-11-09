@@ -1,7 +1,6 @@
 <?php
 // routes/api.php
 
-// Incluir controladores según necesidad
 function loadController($name) {
     $file = __DIR__ . "/../controllers/{$name}Controller.php";
     if (file_exists($file)) {
@@ -14,10 +13,9 @@ function loadController($name) {
 $method = $_SERVER['REQUEST_METHOD'];
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
-// Normalizar: eliminar /instituto_ibct/api/ o /api/ del inicio
 $patterns = [
-    '/^\/[^\/]+\/api\//', // Coincide con /instituto_ibct/api/
-    '/^\/api\//'          // También con /api/ (por si cambias de entorno)
+    '/^\/[^\/]+\/api\//',
+    '/^\/api\//'          
 ];
 $path = preg_replace($patterns, '', $uri);
 $segments = explode('/', trim($path, '/'));
@@ -25,7 +23,6 @@ $segments = explode('/', trim($path, '/'));
 $resource = $segments[0] ?? null;
 $id = $segments[1] ?? null;
 
-// Rutas de autenticación
 if ($resource === 'login' && $method === 'POST') {
     require_once __DIR__ . '/../controllers/AuthController.php';
     $controller = new AuthController();
@@ -33,7 +30,6 @@ if ($resource === 'login' && $method === 'POST') {
     return;
 }
 
-// Rutas protegidas (opcional: aquí podrías añadir AuthMiddleware luego)
 switch ($resource) {
     case 'carreras':
         if (!loadController('Carrera')) {
@@ -244,6 +240,20 @@ switch ($resource) {
     case 'evaluaciones':
         if (!loadController('Evaluacion')) break;
         $ctrl = new EvaluacionController();
+        if ($id) {
+            if ($method === 'GET') $ctrl->getById($id);
+            elseif ($method === 'PUT') $ctrl->update($id);
+            elseif ($method === 'DELETE') $ctrl->delete($id);
+            else Response::error('Método no permitido', 405);
+        } else {
+            if ($method === 'GET') $ctrl->getAll();
+            elseif ($method === 'POST') $ctrl->create();
+            else Response::error('Método no permitido', 405);
+        }
+        break;
+            case 'modalidad':
+        if (!loadController('Modalidad')) break;
+        $ctrl = new ModalidadController();
         if ($id) {
             if ($method === 'GET') $ctrl->getById($id);
             elseif ($method === 'PUT') $ctrl->update($id);

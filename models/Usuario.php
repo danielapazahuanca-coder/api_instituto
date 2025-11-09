@@ -15,6 +15,7 @@ class Usuario {
         public function getAll() {
             $sql = "SELECT 
                         u.id, 
+                        u.rol_id,
                         r.nombre AS rol_nombre, 
                         u.nombre, 
                         u.apellido_paterno, 
